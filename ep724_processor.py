@@ -26,14 +26,20 @@ def get_records(week=None):
     session.mount('https://', HTTPAdapter(max_retries=Retry(total=3, backoff_factor=2, status_forcelist=[429,500,502,503,504], allowed_methods=['GET'])))
     if os.getenv('STB_API_KEY'): session.headers['Authorization'] = 'Apikey '+os.environ['STB_API_KEY']
     def get(endpoint, **params):
-        r = session.get(BASE+endpoint, params=params, timeout=(15,120)); r.raise_for_status(); return r.json()
+        r = session.get(BASE+endpoint, params=params, timeout=(15,120))
+        if not r.ok:
+            # Avoid logging request headers or credentials.
+            raise RuntimeError(f'STB API {endpoint}: HTTP {r.status_code}; {r.text[:1000]}')
+        return r.json()
     if week is None:
         result = get('/records', select=DATE, order_by=DATE+' desc', limit=1)['results']
         week = result[0][DATE][:10]
     week = dt.date.fromisoformat(week).isoformat()
-    where = f"{DATE} = '{week}'"
+    where = f"{DATE} = date'{week}'"
+    print(f'STB reporting period end: {week}', flush=True)
     expected = get('/records', where=where, limit=1)['total_count']
     data = get('/exports/json', where=where, limit=-1)
+    print(f'STB weekly records: expected {expected}, downloaded {len(data)}', flush=True)
     if not isinstance(data,list) or len(data)!=expected or not data: raise ValueError(f'Incomplete API export: expected {expected}, received {len(data)}')
     return data
 
