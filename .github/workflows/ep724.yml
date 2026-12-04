@@ -10,6 +10,11 @@ on:
         description: 'Optional Friday period-end date (YYYY-MM-DD) for backfill'
         required: false
         type: string
+      test_email:
+        description: 'Send a test email with the existing master; do not modify data'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -33,6 +38,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
       - name: Run EP724 processor
+        if: ${{ !inputs.test_email }}
         env:
           STB_API_KEY: ${{ secrets.STB_API_KEY }}
           WEEK: ${{ inputs.week }}
@@ -44,6 +50,7 @@ jobs:
           fi
       - name: Run email script
         env:
+          EP724_TEST_EMAIL: ${{ inputs.test_email }}
           SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
           RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
           APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
@@ -51,6 +58,7 @@ jobs:
           SMTP_PORT: ${{ vars.SMTP_PORT }}
         run: python email_ep724.py
       - name: Save updated master after successful email
+        if: ${{ !inputs.test_email }}
         run: |
           if [ -f output/delivery.json ]; then
             git config user.name 'github-actions[bot]'
@@ -60,7 +68,7 @@ jobs:
             git push
           fi
       - name: Save validation report
-        if: always()
+        if: ${{ always() && !inputs.test_email }}
         uses: actions/upload-artifact@v4
         with:
           name: ep724-validation-${{ github.run_id }}
