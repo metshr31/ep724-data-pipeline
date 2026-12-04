@@ -1,0 +1,618 @@
+{
+  "period_end": "2026-11-27",
+  "report_date": "2026-12-02",
+  "source_records": 2920,
+  "critical_passed": 84,
+  "critical_missing": [],
+  "filled_rows": 3004,
+  "blank_rows": 834,
+  "warnings": [
+    {
+      "row": 430,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 431,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 432,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 433,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 434,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 437,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 438,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 439,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 440,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 441,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 957,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 959,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 960,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 961,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 962,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 963,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 964,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 966,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 967,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 968,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 969,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 970,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 1563,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CSXT",
+          "average_train_speed",
+          "Automotive unit"
+        ]
+      ]
+    },
+    {
+      "row": 1575,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 1591,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CSXT",
+          "average_dwell_time_at_origin",
+          "Automotive unit"
+        ]
+      ]
+    },
+    {
+      "row": 1592,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CSXT",
+          "average_dwell_time_at_origin",
+          "Crude oil unit"
+        ]
+      ]
+    },
+    {
+      "row": 1988,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CSXT",
+          "coal_unit_train_carloadings_planned",
+          "Powder River Basin"
+        ]
+      ]
+    },
+    {
+      "row": 1990,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CSXT",
+          "coal_unit_train_carloadings_planned",
+          "Uinta Basin"
+        ]
+      ]
+    },
+    {
+      "row": 1994,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CSXT",
+          "coal_unit_train_carloadings_actual",
+          "Powder River Basin"
+        ]
+      ]
+    },
+    {
+      "row": 1996,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CSXT",
+          "coal_unit_train_carloadings_actual",
+          "Uinta Basin"
+        ]
+      ]
+    },
+    {
+      "row": 2240,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 2248,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 2264,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "NS",
+          "average_dwell_time_at_origin",
+          "Automotive unit"
+        ]
+      ]
+    },
+    {
+      "row": 2265,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "NS",
+          "average_dwell_time_at_origin",
+          "Crude oil unit"
+        ]
+      ]
+    },
+    {
+      "row": 2750,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 3168,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 3169,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 3170,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 3171,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 3174,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "UP",
+          "coal_unit_train_carloadings_planned",
+          "Other"
+        ]
+      ]
+    },
+    {
+      "row": 3175,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 3176,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 3177,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 3178,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 3347,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CPKC",
+          "average_dwell_time_at_origin",
+          "Coal unit"
+        ]
+      ]
+    },
+    {
+      "row": 3348,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CPKC",
+          "average_dwell_time_at_origin",
+          "Automotive unit"
+        ]
+      ]
+    },
+    {
+      "row": 3752,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CPKC",
+          "coal_unit_train_carloadings_planned",
+          "Powder River Basin"
+        ]
+      ]
+    },
+    {
+      "row": 3753,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CPKC",
+          "coal_unit_train_carloadings_planned",
+          "Illinois Basin"
+        ]
+      ]
+    },
+    {
+      "row": 3754,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CPKC",
+          "coal_unit_train_carloadings_planned",
+          "Uinta Basin"
+        ]
+      ]
+    },
+    {
+      "row": 3755,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CPKC",
+          "coal_unit_train_carloadings_planned",
+          "Northern Appalachia"
+        ]
+      ]
+    },
+    {
+      "row": 3756,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CPKC",
+          "coal_unit_train_carloadings_planned",
+          "Central Appalachia"
+        ]
+      ]
+    },
+    {
+      "row": 3757,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CPKC",
+          "coal_unit_train_carloadings_planned",
+          "Southern Appalachia"
+        ]
+      ]
+    },
+    {
+      "row": 3758,
+      "reason": "unmapped legacy series"
+    },
+    {
+      "row": 3759,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CPKC",
+          "coal_unit_train_carloadings_actual",
+          "Powder River Basin"
+        ]
+      ]
+    },
+    {
+      "row": 3760,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CPKC",
+          "coal_unit_train_carloadings_actual",
+          "Illinois Basin"
+        ]
+      ]
+    },
+    {
+      "row": 3761,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CPKC",
+          "coal_unit_train_carloadings_actual",
+          "Uinta Basin"
+        ]
+      ]
+    },
+    {
+      "row": 3762,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CPKC",
+          "coal_unit_train_carloadings_actual",
+          "Northern Appalachia"
+        ]
+      ]
+    },
+    {
+      "row": 3763,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CPKC",
+          "coal_unit_train_carloadings_actual",
+          "Central Appalachia"
+        ]
+      ]
+    },
+    {
+      "row": 3764,
+      "reason": "missing or nonnumeric source",
+      "keys": [
+        [
+          "CPKC",
+          "coal_unit_train_carloadings_actual",
+          "Southern Appalachia"
+        ]
+      ]
+    },
+    {
+      "row": 3765,
+      "reason": "unmapped legacy series"
+    }
+  ],
+  "unmapped_source_keys": [
+    [
+      "BNSF",
+      "average_trains_holding_crew",
+      "Total"
+    ],
+    [
+      "BNSF",
+      "average_trains_holding_locomotive",
+      "Total"
+    ],
+    [
+      "BNSF",
+      "average_trains_holding_other",
+      "Total"
+    ],
+    [
+      "BNSF",
+      "average_trains_holding_total",
+      "Total"
+    ],
+    [
+      "CN",
+      "average_trains_holding_crew",
+      "Total"
+    ],
+    [
+      "CN",
+      "average_trains_holding_locomotive",
+      "Total"
+    ],
+    [
+      "CN",
+      "average_trains_holding_other",
+      "Total"
+    ],
+    [
+      "CN",
+      "average_trains_holding_total",
+      "Total"
+    ],
+    [
+      "CPKC",
+      "average_trains_holding_crew",
+      "Total"
+    ],
+    [
+      "CPKC",
+      "average_trains_holding_locomotive",
+      "Total"
+    ],
+    [
+      "CPKC",
+      "average_trains_holding_other",
+      "Total"
+    ],
+    [
+      "CPKC",
+      "average_trains_holding_total",
+      "Total"
+    ],
+    [
+      "CSXT",
+      "average_trains_holding_crew",
+      "Total"
+    ],
+    [
+      "CSXT",
+      "average_trains_holding_locomotive",
+      "Total"
+    ],
+    [
+      "CSXT",
+      "average_trains_holding_other",
+      "Total"
+    ],
+    [
+      "CSXT",
+      "average_trains_holding_total",
+      "Total"
+    ],
+    [
+      "NS",
+      "average_trains_holding_crew",
+      "Total"
+    ],
+    [
+      "NS",
+      "average_trains_holding_locomotive",
+      "Total"
+    ],
+    [
+      "NS",
+      "average_trains_holding_other",
+      "Total"
+    ],
+    [
+      "NS",
+      "average_trains_holding_total",
+      "Total"
+    ],
+    [
+      "UP",
+      "average_trains_holding_crew",
+      "Total"
+    ],
+    [
+      "UP",
+      "average_trains_holding_locomotive",
+      "Total"
+    ],
+    [
+      "UP",
+      "average_trains_holding_other",
+      "Total"
+    ],
+    [
+      "UP",
+      "average_trains_holding_total",
+      "Total"
+    ]
+  ],
+  "comparison_rows": 3028,
+  "differences": [
+    {
+      "cell": "SR1607",
+      "old": "",
+      "new": 0.0,
+      "critical": false
+    },
+    {
+      "cell": "SR1608",
+      "old": "",
+      "new": 0.0,
+      "critical": false
+    },
+    {
+      "cell": "SR1609",
+      "old": "",
+      "new": 0.0,
+      "critical": false
+    },
+    {
+      "cell": "SR1610",
+      "old": "",
+      "new": 0.0,
+      "critical": false
+    },
+    {
+      "cell": "SR1988",
+      "old": "0",
+      "new": null,
+      "critical": false
+    },
+    {
+      "cell": "SR1990",
+      "old": "0",
+      "new": null,
+      "critical": false
+    },
+    {
+      "cell": "SR1994",
+      "old": "0",
+      "new": null,
+      "critical": false
+    },
+    {
+      "cell": "SR1996",
+      "old": "0",
+      "new": null,
+      "critical": false
+    },
+    {
+      "cell": "SR2264",
+      "old": "0",
+      "new": null,
+      "critical": false
+    },
+    {
+      "cell": "SR2265",
+      "old": "0",
+      "new": null,
+      "critical": false
+    },
+    {
+      "cell": "SR3174",
+      "old": "0",
+      "new": null,
+      "critical": false
+    },
+    {
+      "cell": "SR3349",
+      "old": "",
+      "new": 14.4,
+      "critical": false
+    }
+  ],
+  "critical_differences": [],
+  "status": "already_present"
+}
