@@ -21,6 +21,10 @@ def col(n):
         n, r = divmod(n-1, 26); out = chr(65+r)+out
     return out
 
+class WeekNotPublished(ValueError):
+    """The requested Friday has no records in the portal yet."""
+
+
 def get_records(week=None):
     session = requests.Session()
     session.mount('https://', HTTPAdapter(max_retries=Retry(total=3, backoff_factor=2, status_forcelist=[429,500,502,503,504], allowed_methods=['GET'])))
@@ -38,6 +42,8 @@ def get_records(week=None):
     where = f"{DATE} = date'{week}'"
     print(f'STB reporting period end: {week}', flush=True)
     expected = get('/records', where=where, limit=1)['total_count']
+    if expected == 0:
+        raise WeekNotPublished(f'No EP724 API records for week ending {week}')
     data = get('/exports/json', where=where, limit=-1)
     print(f'STB weekly records: expected {expected}, downloaded {len(data)}', flush=True)
     if not isinstance(data,list) or len(data)!=expected or not data: raise ValueError(f'Incomplete API export: expected {expected}, received {len(data)}')

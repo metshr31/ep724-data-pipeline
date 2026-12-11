@@ -1,18 +1,45 @@
-# EP724 legacy workbook pipeline
+# EP724 weekly delivery
 
-Use a **private** GitHub repository. Upload this directory including `.github/workflows/ep724.yml` and the supplied unchanged baseline workbook, renamed `EP724 Master.xlsx`. Enable Actions and allow the workflow to push changes to the default branch. Add repository secrets `SENDER_EMAIL`, `RECEIVER_EMAIL`, `APP_PASSWORD` (same values as EIA workflow); optionally add `STB_API_KEY`. Do not commit secrets. The email script defaults to Gmail SMTP SSL port 465; if your EIA workflow uses a different SSL SMTP provider, configure repository variables `SMTP_HOST`, `SMTP_PORT` or adapt the script to the existing provider.
+This workflow fetches one reporting week from the Surface Transportation Board's
+[EP724 API](https://opendata.stb.gov/explore/assets/ep724-public-data/api/).
+It emails a single XLSX with `Sheet1` in the legacy row order: labels in A–F,
+and one report-date column in G. The historical master and row crosswalk are
+read-only templates. Chicago and other unavailable series remain blank, and
+numeric zero is kept. An export must match the API row count and pass all
+required intermodal checks before it is eligible for delivery.
 
-Workflow checks latest Friday period end, exports only that week, compares source count, maps to Wednesday date (+5 days), appends the next column, validates 84 critical intermodal rows, and emails the full consolidated XLSX and JSON validation report. The same workbook is committed to the repository after successful email, preserving state for subsequent runs. Wednesday/Thursday at 22:30 UTC; duplicate weeks do not generate email. GitHub schedules may be delayed. Manual runs available. If a week is missing, the job fails rather than shift dates: dispatch with the missing Friday date, then rerun for latest. Do not use `--week` to overwrite history.
+## Schedule and retry
 
-The 2026-12-02 baseline already includes the sample week. A live API and real SMTP test are still required. Keep the baseline current through December if starting in January; alternatively run the pipeline each week now and compare with the official legacy workbook. No historical values are changed. Chicago, discontinued CP/KCS and unavailable series remain blank; 36 other unmatched legacy rows are logged; numeric zero remains zero. Noncritical differences are logged. Row 2920 and SR3349 are not blocking. The crosswalk is fixed to the provided workbook; new series are logged, not inserted. Rows 1–3839 and columns A–F must remain unchanged. XML append implementation is intentionally specific to the supplied workbook serialization; if Excel resaves or changes its structure, validation may reject it rather than risk misalignment. GitHub branch rules may require adjustments. An SMTP success followed by a Git push failure can result in duplicate email on retry; no weekly data is lost.
+- First check Wednesday at 5:35 p.m. Eastern, with Thursday and Friday
+  retries at the same time. Only the Friday period-end associated with
+  the current Wednesday report qualifies for these scheduled checks.
+- A missing week on Wednesday or Thursday is logged as waiting. The Friday
+  check fails in Actions if the data are still absent; GitHub failure
+  notifications depend on the account's Actions notification settings.
+- A successful SMTP send advances `ep724-delivery-state.json`; subsequent
+  checks skip the same or any earlier week. Only this date file is committed.
+  If SMTP accepts mail but saving the date to GitHub fails, verify the inbox
+  and run log before retrying; delivery and the Git push are not atomic.
+- The first run does not infer past delivery from the historical workbook.
+  If the intended reporting week was already mailed under the old workflow,
+  seed the date file from confirmed delivery before enabling the new workflow.
+- GitHub can delay or miss schedule events. If needed, manually dispatch from
+  the default branch. `dry_run` defaults to true. Optionally supply a specific
+  Friday date; leave it blank to query the latest week. Turning dry run off
+  permits delivery to the already configured recipient and a delivery date update.
 
-Local validation using the original files (without changes):
+Uses the existing `SENDER_EMAIL`, `RECEIVER_EMAIL`, `APP_PASSWORD` and optional
+`STB_API_KEY` secrets. `SMTP_HOST` and `SMTP_PORT` are optional repository
+variables. Never commit credentials. Pull-request validation uses no secrets
+and sends no mail.
 
-    python ep724_processor.py --input /path/to/ep724-public-data.json --validate-only
+## Local checks (no email)
 
-Live manual run:
+```sh
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python ep724_weekly.py --week 2026-12-04 --dry-run
+```
 
-    python ep724_processor.py
-    python email_ep724.py
-
-The current pipeline is not yet deployed. No real emails were sent during development.
+The older consolidated workbook tools are kept for manual use; the scheduled
+workflow does not run them or modify the historical workbook.
