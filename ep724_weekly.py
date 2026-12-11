@@ -4,11 +4,13 @@ from copy import copy
 import datetime as dt
 from email.message import EmailMessage
 import json
+import math
 import os
 from pathlib import Path
 import smtplib
 import ssl
 from zoneinfo import ZoneInfo
+from zipfile import ZipFile
 
 from openpyxl import Workbook, load_workbook
 from ep724_processor import ROOT, WeekNotPublished, convert, get_records, mapping
@@ -74,6 +76,38 @@ def copy_style(source, target):
             setattr(target, field, copy(getattr(source, field)))
 
 
+def validate_week(file, expected_date, values):
+    """Fail before SMTP if the generated workbook cannot be read as intended."""
+    with ZipFile(file) as archive:
+        corrupt_entry = archive.testzip()
+        if corrupt_entry is not None:
+            raise ValueError(f"Corrupt XLSX member: {corrupt_entry}")
+    workbook = load_workbook(file, read_only=True)
+    try:
+        if workbook.sheetnames != ["Sheet1"]:
+            raise ValueError("Weekly workbook must contain only Sheet1")
+        sheet = workbook["Sheet1"]
+        if (sheet.max_row, sheet.max_column) != (3839, 7):
+            raise ValueError("Weekly workbook must contain 3,839 rows and columns A–G only")
+        week_cells = sheet.iter_rows(min_col=7, max_col=7, values_only=True)
+        (report_date,) = next(week_cells)
+        if isinstance(report_date, dt.datetime):
+            report_date = report_date.date()
+        if report_date != expected_date:
+            raise ValueError("Weekly workbook G1 does not match the report date")
+        for row, (actual,) in enumerate(week_cells, 2):
+            expected = values[row]
+            if expected is None:
+                if actual is None:
+                    continue
+            elif isinstance(actual, (int, float)) and not isinstance(actual, bool):
+                if math.isclose(actual, expected, rel_tol=1e-12):
+                    continue
+            raise ValueError(f"Weekly workbook G{row} does not match the converted data")
+    finally:
+        workbook.close()
+
+
 def make_email(file, report, sender, recipient):
     date = report["report_date"]
     msg = EmailMessage()
@@ -132,6 +166,7 @@ def run(*, week=None, dry_run=False, scheduled=False, final=False,
         raise ValueError(f"Critical intermodal rows missing: {report['critical_missing']}")
     file = out / f"EP724 Weekly {date}.xlsx"
     write_week(master, file, date, values)
+    validate_week(file, date, values)
     (out / "validation.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"Prepared {file.name}: {report['source_records']} source rows, {report['critical_passed']} critical checks passed.")
     if dry_run:
