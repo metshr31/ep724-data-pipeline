@@ -1,4 +1,6 @@
 import datetime as dt
+from email import policy
+from email.parser import BytesParser
 import hashlib
 import json
 from pathlib import Path
@@ -47,6 +49,7 @@ class WeeklyTests(unittest.TestCase):
         values = dict.fromkeys(range(2, 3840))
         values[2] = 0
         w.write_week(master, file, self.date, values)
+        w.validate_week(file, self.date, values)
         result = load_workbook(file, read_only=True)
         try:
             s = result["Sheet1"]
@@ -61,13 +64,38 @@ class WeeklyTests(unittest.TestCase):
             result.close()
         self.assertEqual(hashlib.sha256(master.read_bytes()).digest(), before)
         msg = w.make_email(file, self.report, "sender@example.com", "receiver@example.com")
-        self.assertEqual([a.get_filename() for a in msg.iter_attachments()], [file.name])
+        parsed = BytesParser(policy=policy.default).parsebytes(msg.as_bytes(policy=policy.SMTP))
+        (attachment,) = parsed.iter_attachments()
+        self.assertEqual(attachment.get_filename(), file.name)
+        self.assertEqual(attachment.get_content_type(),
+                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        self.assertEqual(attachment.get_payload(decode=True), file.read_bytes())
+        with self.assertRaisesRegex(ValueError, "G1 does not match"):
+            w.validate_week(file, self.date + dt.timedelta(days=7), values)
+        with self.assertRaisesRegex(ValueError, "G2 does not match"):
+            w.validate_week(file, self.date, {**values, 2: None})
+
+    def test_malformed_workbook_blocks_send_and_state(self):
+        def write_bad_workbook(_master, file, _date, _values):
+            file.parent.mkdir()
+            file.write_bytes(b"not an XLSX")
+
+        with patch.object(w, "get_records", return_value=[1]), patch.object(w, "mapping"), \
+                patch.object(w, "convert", return_value=(self.date, {}, self.report)), \
+                patch.object(w, "write_week", side_effect=write_bad_workbook), \
+                patch.object(w, "send") as mail:
+            from zipfile import BadZipFile
+            with self.assertRaises(BadZipFile):
+                w.run(scheduled=True, **self.opts)
+        mail.assert_not_called()
+        self.assertFalse(self.opts["state"].exists())
 
     def test_no_duplicate_and_state_only_after_send(self):
         mock_write = Mock(side_effect=lambda m, f, d, v: f.parent.mkdir(parents=True, exist_ok=True))
         with patch.object(w, "get_records", return_value=[1]) as read, patch.object(w, "mapping"), \
                 patch.object(w, "convert", return_value=(self.date, {}, self.report)), \
-                patch.object(w, "write_week", mock_write), patch.object(w, "send") as send:
+                patch.object(w, "write_week", mock_write), patch.object(w, "validate_week"), \
+                patch.object(w, "send") as send:
             send.side_effect = RuntimeError("SMTP failure")
             with self.assertRaisesRegex(RuntimeError, "SMTP failure"):
                 w.run(scheduled=True, **self.opts)
