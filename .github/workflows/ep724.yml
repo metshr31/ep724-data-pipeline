@@ -8,6 +8,8 @@ on:
       timezone: America/New_York
     - cron: '35 17 * * 5'
       timezone: America/New_York
+    # Separate UTC catch-up: Friday 7:47 p.m. EST / 8:47 p.m. EDT.
+    - cron: '47 0 * * 6'
   workflow_dispatch:
     inputs:
       week:
@@ -71,7 +73,7 @@ jobs:
           args=()
           if [[ "$TRIGGER" == schedule ]]; then
             args+=(--scheduled)
-            if [[ "$SLOT" == '35 17 * * 5' ]]; then args+=(--final); fi
+            if [[ "$SLOT" == '35 17 * * 5' || "$SLOT" == '47 0 * * 6' ]]; then args+=(--final); fi
           else
             if [[ -n "$WEEK" ]]; then args+=(--week "$WEEK"); fi
             if [[ "$DRY_RUN" != false ]]; then args+=(--dry-run); fi
