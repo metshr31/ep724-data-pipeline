@@ -1,0 +1,83 @@
+name: INI weekly delivery
+on:
+  workflow_dispatch:
+    inputs:
+      through_friday:
+        description: "Optional Friday period end YYYY-MM-DD"
+        type: string
+        default: ""
+      send_email:
+        description: "Send validated report to existing configured recipient"
+        type: boolean
+        default: false
+  push:
+    branches: [intermodal-analytics-phase1]
+    paths: [".github/workflows/ini_delivery.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: ini-durable-history-and-delivery
+  cancel-in-progress: false
+jobs:
+  delivery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install independent analytics dependencies
+        run: |
+          python -m pip install -r intermodal_analytics/requirements.txt xlsxwriter==3.2.9
+          python -m pip check
+      - name: Run unit tests
+        run: |
+          python intermodal_analytics/test_refresh.py
+          python intermodal_analytics/test_delivery.py
+      - name: Open independent history branch
+        run: |
+          set -euo pipefail
+          state="$RUNNER_TEMP/ini-state"
+          if git ls-remote --exit-code --heads origin refs/heads/ini-history >/dev/null; then
+            git fetch --no-tags origin refs/heads/ini-history
+            git worktree add --detach "$state" FETCH_HEAD
+          else
+            status=$?
+            [[ "$status" == 2 ]] || exit "$status"
+            git worktree add --detach "$state" HEAD
+            git -C "$state" switch --orphan ini-history
+          fi
+      - name: Run live retrieval, analysis and optional email
+        env:
+          THROUGH: ${{ github.event_name == 'push' && '2026-12-04' || inputs.through_friday || '' }}
+          SEND: ${{ github.event_name == 'workflow_dispatch' && inputs.send_email && 'true' || 'false' }}
+          STB_API_KEY: ${{ secrets.STB_API_KEY }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+          RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -n "$THROUGH" ]]; then args+=(--through "$THROUGH"); fi
+          if [[ "$SEND" == true ]]; then args+=(--send); fi
+          python intermodal_analytics/weekly_delivery.py --master "EP724 Master.xlsx" --state "$RUNNER_TEMP/ini-state" --out "$RUNNER_TEMP/ini-weekly" "${args[@]}"
+          git diff --exit-code
+          git diff --cached --exit-code
+      - name: Archive validated report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ini-weekly-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ini-weekly/report/
+            ${{ runner.temp }}/ini-weekly/package_validation.json
+            ${{ runner.temp }}/ini-weekly/history/refresh_manifest.json
+          if-no-files-found: ignore
+          retention-days: 90
