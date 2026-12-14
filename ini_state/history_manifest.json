@@ -1,16 +1,9 @@
 {
   "mode": "live",
-  "seed_sha256": "cdd536ca0e78aeb9230a7ca2e21d006b28f74f3739f1b3e427f16e5697ea51be",
-  "seed_report_date": "2026-12-02",
+  "seed_sha256": "d56936a83578f16d8b5b5eb91104f1a98f885e10352331409d3498e7a518c156",
+  "seed_report_date": "2026-12-09",
   "latest_report_date": "2026-12-09",
   "history_sha256": "d56936a83578f16d8b5b5eb91104f1a98f885e10352331409d3498e7a518c156",
-  "fetched": [
-    {
-      "period_end": "2026-12-04",
-      "report_date": "2026-12-09",
-      "records": 2920,
-      "sha256": "614742ec08dc4b98a69c424d0eada3c35c117eea724efbc24b2b2ce9dbaf3a79"
-    }
-  ],
+  "fetched": [],
   "history_policy": "Rebuild from read-only seed; fetch all subsequent weeks; no historical revisions applied; API totals calculated from components."
 }
