@@ -10,9 +10,8 @@ on:
         description: "Send validated report to existing configured recipient"
         type: boolean
         default: false
-  push:
-    branches: [intermodal-analytics-phase1]
-    paths: [".github/workflows/ini_delivery.yml"]
+  schedule:
+    - cron: "5 23 * * 3-5"
 permissions:
   contents: write
 concurrency:
@@ -55,8 +54,8 @@ jobs:
           fi
       - name: Run live retrieval, analysis and optional email
         env:
-          THROUGH: ${{ github.event_name == 'push' && '2026-12-04' || inputs.through_friday || '' }}
-          SEND: ${{ (github.event_name == 'push' || inputs.send_email) && 'true' || 'false' }}
+          THROUGH: ${{ inputs.through_friday || '' }}
+          SEND: ${{ (github.event_name == 'schedule' || inputs.send_email) && 'true' || 'false' }}
           STB_API_KEY: ${{ secrets.STB_API_KEY }}
           SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
           RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
@@ -82,4 +81,3 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
 
-# One-time development repeat-run check: the existing sent ledger must prevent SMTP.
