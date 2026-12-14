@@ -1,0 +1,93 @@
+name: INI research - independent validation
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Snapshot (offline) or live STB backfill"
+        type: choice
+        options: [snapshot, live]
+        default: snapshot
+      through_friday:
+        description: "Optional Friday period end YYYY-MM-DD (live only)"
+        type: string
+        default: ""
+  push:
+    branches: [intermodal-analytics-phase1]
+    paths:
+      - ".github/workflows/ini_research.yml"
+permissions:
+  contents: read
+concurrency:
+  group: ini-research-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+      INI_ROOT: ${{ runner.temp }}/ini-research
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install isolated analytics dependencies
+        run: |
+          python -m pip install -r intermodal_analytics/requirements.txt xlsxwriter==3.2.9
+          python -m pip check
+      - name: Offline regression tests
+        run: python intermodal_analytics/test_refresh.py
+      - name: Extract read-only historical seed
+        run: |
+          mkdir -p "$INI_ROOT"
+          sha256sum "EP724 Master.xlsx" > "$INI_ROOT/master.sha256"
+          python intermodal_analytics/intermodal_analytics.py "EP724 Master.xlsx" --out-dir "$INI_ROOT/seed"
+      - name: Independently retrieve missing STB weeks or use snapshot
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'snapshot' }}
+          THROUGH: ${{ inputs.through_friday || '' }}
+          STB_API_KEY: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'live' && secrets.STB_API_KEY || '' }}
+        run: |
+          set -euo pipefail
+          if [[ "$MODE" == "snapshot" ]]; then
+            [[ -z "$THROUGH" ]] || { echo "Through date requires live mode"; exit 1; }
+            python intermodal_analytics/refresh_history.py "$INI_ROOT/seed/intermodal_history.csv" --out "$INI_ROOT/history" --offline
+          elif [[ "$MODE" == "live" ]]; then
+            args=()
+            if [[ -n "$THROUGH" ]]; then args+=(--through "$THROUGH"); fi
+            python intermodal_analytics/refresh_history.py "$INI_ROOT/seed/intermodal_history.csv" --out "$INI_ROOT/history" "${args[@]}"
+          else
+            echo "Unsupported mode"; exit 1
+          fi
+      - name: Run six-carrier research engine
+        run: |
+          python intermodal_analytics/statistical_engine.py "$INI_ROOT/history/intermodal_history.csv" --output "$INI_ROOT/statistics.json" --event BNSF=2026-10-24 --event UP=2026-10-24
+      - name: Generate weekly report and Excel dashboard
+        run: |
+          python intermodal_analytics/generate_report.py "$INI_ROOT/history/intermodal_history.csv" --stats "$INI_ROOT/statistics.json" --out "$INI_ROOT/report"
+          python intermodal_analytics/export_portable.py "$INI_ROOT/report/report.json" --output "$INI_ROOT/report/INI_weekly_dashboard.xlsx"
+      - name: Verify package and source immutability
+        run: |
+          python intermodal_analytics/verify_package.py "$INI_ROOT"
+          sha256sum -c "$INI_ROOT/master.sha256"
+          git diff --exit-code
+          git diff --cached --exit-code
+      - name: Archive successful research run
+        uses: actions/upload-artifact@v4
+        with:
+          name: ini-research-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ini-research/history/
+            ${{ runner.temp }}/ini-research/report/
+            ${{ runner.temp }}/ini-research/seed/validation.json
+            ${{ runner.temp }}/ini-research/statistics.json
+            ${{ runner.temp }}/ini-research/master.sha256
+            ${{ runner.temp }}/ini-research/package_validation.json
+          retention-days: 90
+          if-no-files-found: error
