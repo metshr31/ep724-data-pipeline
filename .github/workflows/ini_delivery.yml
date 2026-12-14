@@ -81,3 +81,5 @@ jobs:
             ${{ runner.temp }}/ini-weekly/history/refresh_manifest.json
           if-no-files-found: ignore
           retention-days: 90
+
+# One-time development repeat-run check: the existing sent ledger must prevent SMTP.
