@@ -56,7 +56,7 @@ jobs:
       - name: Run live retrieval, analysis and optional email
         env:
           THROUGH: ${{ github.event_name == 'push' && '2026-12-04' || inputs.through_friday || '' }}
-          SEND: ${{ github.event_name == 'workflow_dispatch' && inputs.send_email && 'true' || 'false' }}
+          SEND: ${{ (github.event_name == 'push' || inputs.send_email) && 'true' || 'false' }}
           STB_API_KEY: ${{ secrets.STB_API_KEY }}
           SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
           RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
