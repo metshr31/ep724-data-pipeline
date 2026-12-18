@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "date": "2026-12-16",
+  "mode": "live",
+  "history_sha256": "c2743f88c42ff5eb02e4414d0a890877e5c3bf25d045e7faf2faece717cc30b4",
+  "xlsx_sha256": "325254183e4c4a9f5e0944888e19dc485a8963f8feffd4e2b46c9674b07061ba",
+  "profiles": 6,
+  "tests": 168,
+  "completed": 138,
+  "deferred": 30,
+  "leads": 15,
+  "worksheets": 12,
+  "charts": 7,
+  "fetched_weeks": 1
+}
